@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ExamElite – Competitive Exam Quiz Platform</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body class="home-page">
+
+  <!-- Animated Background -->
+  <div class="bg-grid"></div>
+  <div class="bg-particles" id="particles"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="logo-icon"><i class="fas fa-atom"></i></span>
+      <span class="logo-text">Exam<span class="accent">Elite</span></span>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" class="active">Home</a>
+      <a href="pages/student.html">Take Quiz</a>
+      <a href="pages/admin.html">Admin Panel</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge"><i class="fas fa-fire"></i> JEE • NEET • UPSC • SSC</div>
+      <h1 class="hero-title">
+        Master Your<br/>
+        <span class="gradient-text">Competitive Exam</span>
+      </h1>
+      <p class="hero-subtitle">Practice with real exam patterns. Track your performance. Ace the test.</p>
+      <div class="hero-btns">
+        <a href="pages/student.html" class="btn btn-primary"><i class="fas fa-play"></i> Start Quiz</a>
+        <a href="pages/admin.html" class="btn btn-outline"><i class="fas fa-cog"></i> Admin Panel</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num" id="qCount">0</span><span class="stat-label">Questions</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num" id="aCount">0</span><span class="stat-label">Attempts</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Free</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="orbit-ring ring1"></div>
+      <div class="orbit-ring ring2"></div>
+      <div class="orbit-ring ring3"></div>
+      <div class="center-icon"><i class="fas fa-graduation-cap"></i></div>
+      <div class="orbit-dot dot1"><i class="fas fa-flask"></i></div>
+      <div class="orbit-dot dot2"><i class="fas fa-calculator"></i></div>
+      <div class="orbit-dot dot3"><i class="fas fa-dna"></i></div>
+      <div class="orbit-dot dot4"><i class="fas fa-book"></i></div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features">
+    <h2 class="section-title">Why Choose <span class="accent">ExamElite?</span></h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-clock"></i></div>
+        <h3>Timed Tests</h3>
+        <p>Real exam environment with countdown timers per question and full test.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-chart-bar"></i></div>
+        <h3>Detailed Results</h3>
+        <p>Comprehensive score analysis with correct/incorrect breakdown.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+        <h3>Admin Control</h3>
+        <p>Secure admin panel to add, edit and manage all questions.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
+        <h3>Mobile Ready</h3>
+        <p>Fully responsive design. Practice anywhere, anytime.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>© 2025 ExamElite | Built for Competitive Exam Aspirants 🚀</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script>
+    // Animate stat counters
+    function animateCounter(el, target, suffix = '') {
+      let start = 0;
+      const step = Math.ceil(target / 60);
+      const timer = setInterval(() => {
+        start += step;
+        if (start >= target) { start = target; clearInterval(timer); }
+        el.textContent = start + suffix;
+      }, 30);
+    }
+    window.addEventListener('load', () => {
+      const qs = JSON.parse(localStorage.getItem('examelite_questions') || '[]');
+      const attempts = parseInt(localStorage.getItem('examelite_attempts') || '0');
+      animateCounter(document.getElementById('qCount'), qs.length);
+      animateCounter(document.getElementById('aCount'), attempts);
+    });
+  </script>
+</body>
+</html>

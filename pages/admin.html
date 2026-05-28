@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel – ExamElite</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-particles" id="particles"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="logo-icon"><i class="fas fa-atom"></i></span>
+      <span class="logo-text">Exam<span class="accent">Elite</span></span>
+    </div>
+    <div class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="student.html">Take Quiz</a>
+      <a href="admin.html" class="active">Admin Panel</a>
+    </div>
+  </nav>
+
+  <!-- Admin Login Gate -->
+  <div id="loginGate" class="quiz-wrapper" style="padding-top:120px;">
+    <div class="quiz-setup" style="max-width:420px;">
+      <div class="setup-icon"><i class="fas fa-lock"></i></div>
+      <h2>Admin Login</h2>
+      <p>Enter admin credentials to manage questions</p>
+      <div class="setup-form">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="adminUser" placeholder="admin"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="adminPass" placeholder="••••••••"/>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="adminLogin()" style="width:100%">
+        <i class="fas fa-sign-in-alt"></i> Login
+      </button>
+      <p style="margin-top:16px;font-size:0.8rem;color:var(--text-muted);">
+        Default: admin / admin123
+      </p>
+    </div>
+  </div>
+
+  <!-- Admin Panel (hidden until login) -->
+  <div id="adminPanel" style="display:none;">
+    <div class="page-header">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+        <div>
+          <h1><i class="fas fa-cog" style="color:var(--primary)"></i> Admin Panel</h1>
+          <p>Manage quiz questions, subjects, and settings</p>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;">
+          <div id="adminStats" style="display:flex;gap:16px;"></div>
+          <button class="btn btn-danger btn-sm" onclick="adminLogout()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-layout">
+      <!-- Add Question Form -->
+      <div class="card" id="questionFormCard">
+        <h2 class="card-title"><i class="fas fa-plus-circle"></i> <span id="formTitle">Add New Question</span></h2>
+
+        <input type="hidden" id="editId" value=""/>
+
+        <div class="form-group">
+          <label>Subject / Category</label>
+          <select id="qSubject">
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Maths">Mathematics</option>
+            <option value="Biology">Biology</option>
+            <option value="GK">General Knowledge</option>
+            <option value="English">English</option>
+            <option value="Reasoning">Logical Reasoning</option>
+            <option value="Computer">Computer Science</option>
+            <option value="History">History</option>
+            <option value="Geography">Geography</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Question Text</label>
+          <textarea id="qText" placeholder="Enter the question..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Answer Options (select correct one ✓)</label>
+          <div class="option-inputs">
+            <div class="option-row">
+              <span class="option-label">A</span>
+              <input type="text" id="opt0" placeholder="Option A"/>
+              <label class="correct-select" title="Mark as correct">
+                <input type="radio" name="correct" value="0"/> ✓
+              </label>
+            </div>
+            <div class="option-row">
+              <span class="option-label">B</span>
+              <input type="text" id="opt1" placeholder="Option B"/>
+              <label class="correct-select" title="Mark as correct">
+                <input type="radio" name="correct" value="1"/> ✓
+              </label>
+            </div>
+            <div class="option-row">
+              <span class="option-label">C</span>
+              <input type="text" id="opt2" placeholder="Option C"/>
+              <label class="correct-select" title="Mark as correct">
+                <input type="radio" name="correct" value="2"/> ✓
+              </label>
+            </div>
+            <div class="option-row">
+              <span class="option-label">D</span>
+              <input type="text" id="opt3" placeholder="Option D"/>
+              <label class="correct-select" title="Mark as correct">
+                <input type="radio" name="correct" value="3"/> ✓
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Marks</label>
+          <input type="number" id="qMarks" value="4" min="1" max="10"/>
+        </div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="saveQuestion()" style="flex:1;">
+            <i class="fas fa-save"></i> <span id="saveBtnTxt">Add Question</span>
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="resetForm()">
+            <i class="fas fa-undo"></i> Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter & Stats -->
+      <div>
+        <div class="card" style="margin-bottom:24px;">
+          <h2 class="card-title"><i class="fas fa-filter"></i> Filter Questions</h2>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <select id="filterSubject" style="flex:1;background:var(--bg-dark);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:var(--font-main);outline:none;" onchange="renderQuestions()">
+              <option value="">All Subjects</option>
+              <option value="Physics">Physics</option>
+              <option value="Chemistry">Chemistry</option>
+              <option value="Maths">Mathematics</option>
+              <option value="Biology">Biology</option>
+              <option value="GK">General Knowledge</option>
+              <option value="English">English</option>
+              <option value="Reasoning">Logical Reasoning</option>
+              <option value="Computer">Computer Science</option>
+              <option value="History">History</option>
+              <option value="Geography">Geography</option>
+            </select>
+            <input type="text" id="searchQ" placeholder="Search questions..." 
+              style="flex:2;background:var(--bg-dark);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:var(--font-main);outline:none;"
+              oninput="renderQuestions()"/>
+          </div>
+        </div>
+
+        <!-- Subject stats -->
+        <div class="card" style="margin-bottom:24px;">
+          <h2 class="card-title"><i class="fas fa-chart-pie"></i> Question Stats</h2>
+          <div id="subjectStats" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+        </div>
+      </div>
+
+      <!-- Questions List -->
+      <div class="card question-list-full">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+          <h2 class="card-title" style="margin:0;border:none;padding:0;">
+            <i class="fas fa-list"></i> Question Bank
+            <span id="qCountBadge" style="background:rgba(0,212,255,0.15);border:1px solid var(--border);padding:2px 10px;border-radius:20px;font-size:0.75rem;margin-left:8px;"></span>
+          </h2>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-warning btn-sm" onclick="importSample()">
+              <i class="fas fa-download"></i> Load Samples
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="clearAllQuestions()">
+              <i class="fas fa-trash"></i> Clear All
+            </button>
+          </div>
+        </div>
+        <div class="questions-list" id="questionsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirm Modal -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+      <div style="font-size:3rem;margin-bottom:16px;">🗑️</div>
+      <h3>Delete Question?</h3>
+      <p>This action cannot be undone. Are you sure you want to delete this question?</p>
+      <div class="modal-btns">
+        <button class="btn btn-danger" onclick="confirmDelete()"><i class="fas fa-trash"></i> Delete</button>
+        <button class="btn btn-outline" onclick="closeDeleteModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/main.js"></script>
+  <script>
+    let deleteTargetId = null;
+
+    // Admin credentials (in real app, use server-side auth)
+    const ADMIN_CREDS = { user: 'admin', pass: 'admin123' };
+
+    function adminLogin() {
+      const user = document.getElementById('adminUser').value.trim();
+      const pass = document.getElementById('adminPass').value.trim();
+      if (user === ADMIN_CREDS.user && pass === ADMIN_CREDS.pass) {
+        document.getElementById('loginGate').style.display = 'none';
+        document.getElementById('adminPanel').style.display = 'block';
+        renderQuestions();
+        renderStats();
+        showToast('Welcome, Admin!', 'success');
+      } else {
+        showToast('Invalid credentials!', 'error');
+        document.getElementById('adminPass').value = '';
+      }
+    }
+
+    function adminLogout() {
+      document.getElementById('adminPanel').style.display = 'none';
+      document.getElementById('loginGate').style.display = 'block';
+      document.getElementById('adminUser').value = '';
+      document.getElementById('adminPass').value = '';
+    }
+
+    // Enter key login
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && document.getElementById('loginGate').style.display !== 'none') {
+        adminLogin();
+      }
+    });
+
+    function saveQuestion() {
+      const subject = document.getElementById('qSubject').value;
+      const text = document.getElementById('qText').value.trim();
+      const opts = [0,1,2,3].map(i => document.getElementById('opt'+i).value.trim());
+      const correctEl = document.querySelector('input[name="correct"]:checked');
+      const marks = parseInt(document.getElementById('qMarks').value) || 4;
+      const editId = document.getElementById('editId').value;
+
+      if (!text) return showToast('Please enter a question', 'error');
+      if (opts.some(o => !o)) return showToast('Please fill all 4 options', 'error');
+      if (!correctEl) return showToast('Please select the correct answer', 'error');
+
+      const questions = Store.get('examelite_questions', []);
+      const question = {
+        id: editId ? parseInt(editId) : Date.now(),
+        subject, text,
+        options: opts,
+        correct: parseInt(correctEl.value),
+        marks
+      };
+
+      if (editId) {
+        const idx = questions.findIndex(q => q.id == editId);
+        if (idx !== -1) questions[idx] = question;
+        showToast('Question updated!', 'success');
+      } else {
+        questions.push(question);
+        showToast('Question added!', 'success');
+      }
+
+      Store.set('examelite_questions', questions);
+      resetForm();
+      renderQuestions();
+      renderStats();
+    }
+
+    function resetForm() {
+      document.getElementById('editId').value = '';
+      document.getElementById('qText').value = '';
+      document.getElementById('opt0').value = '';
+      document.getElementById('opt1').value = '';
+      document.getElementById('opt2').value = '';
+      document.getElementById('opt3').value = '';
+      document.querySelector('input[name="correct"]:checked') && (document.querySelector('input[name="correct"]:checked').checked = false);
+      document.getElementById('qMarks').value = 4;
+      document.getElementById('formTitle').textContent = 'Add New Question';
+      document.getElementById('saveBtnTxt').textContent = 'Add Question';
+    }
+
+    function editQuestion(id) {
+      const questions = Store.get('examelite_questions', []);
+      const q = questions.find(q => q.id == id);
+      if (!q) return;
+
+      document.getElementById('editId').value = q.id;
+      document.getElementById('qSubject').value = q.subject;
+      document.getElementById('qText').value = q.text;
+      q.options.forEach((opt, i) => document.getElementById('opt'+i).value = opt);
+      document.querySelector(`input[name="correct"][value="${q.correct}"]`).checked = true;
+      document.getElementById('qMarks').value = q.marks || 4;
+      document.getElementById('formTitle').textContent = 'Edit Question';
+      document.getElementById('saveBtnTxt').textContent = 'Update Question';
+
+      document.getElementById('questionFormCard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function deleteQuestion(id) {
+      deleteTargetId = id;
+      document.getElementById('deleteModal').classList.add('active');
+    }
+
+    function confirmDelete() {
+      if (!deleteTargetId) return;
+      const questions = Store.get('examelite_questions', []);
+      const updated = questions.filter(q => q.id != deleteTargetId);
+      Store.set('examelite_questions', updated);
+      closeDeleteModal();
+      renderQuestions();
+      renderStats();
+      showToast('Question deleted', 'info');
+      deleteTargetId = null;
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('deleteModal').classList.remove('active');
+    }
+
+    function clearAllQuestions() {
+      if (confirm('Delete ALL questions? This cannot be undone!')) {
+        Store.set('examelite_questions', []);
+        renderQuestions();
+        renderStats();
+        showToast('All questions cleared', 'error');
+      }
+    }
+
+    function importSample() {
+      // Reload sample questions
+      const existing = Store.get('examelite_questions', []);
+      const merged = [...existing];
+      SAMPLE_QUESTIONS.forEach(sq => {
+        if (!merged.find(q => q.text === sq.text)) merged.push(sq);
+      });
+      Store.set('examelite_questions', merged);
+      renderQuestions();
+      renderStats();
+      showToast(`Sample questions loaded!`, 'success');
+    }
+
+    const SUBJECT_COLORS = {
+      Physics: '#00d4ff', Chemistry: '#7c3aed', Maths: '#ff6b35',
+      Biology: '#00e676', GK: '#ffa726', English: '#f06292',
+      Reasoning: '#4dd0e1', Computer: '#81c784', History: '#ffb74d', Geography: '#80cbc4'
+    };
+
+    function renderQuestions() {
+      const questions = Store.get('examelite_questions', []);
+      const filterSubj = document.getElementById('filterSubject').value;
+      const search = document.getElementById('searchQ').value.toLowerCase();
+
+      let filtered = questions;
+      if (filterSubj) filtered = filtered.filter(q => q.subject === filterSubj);
+      if (search) filtered = filtered.filter(q => q.text.toLowerCase().includes(search));
+
+      const list = document.getElementById('questionsList');
+      const badge = document.getElementById('qCountBadge');
+      badge.textContent = `${filtered.length} / ${questions.length} questions`;
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <h3>No questions found</h3>
+            <p>Add some questions using the form on the left</p>
+          </div>`;
+        return;
+      }
+
+      const labels = ['A','B','C','D'];
+      list.innerHTML = filtered.map((q, i) => `
+        <div class="question-item fade-in">
+          <div class="q-header">
+            <span class="q-number">${i+1}</span>
+            <span class="q-text">${q.text}</span>
+            <div class="q-actions">
+              <button class="btn btn-outline btn-sm" onclick="editQuestion(${q.id})">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${q.id})">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+          <span class="q-subject" style="background:${SUBJECT_COLORS[q.subject] || '#7c3aed'}22;border-color:${SUBJECT_COLORS[q.subject] || '#7c3aed'}66;color:${SUBJECT_COLORS[q.subject] || '#a78bfa'}">${q.subject}</span>
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;">Marks: ${q.marks||4} | Correct: Option ${labels[q.correct]}</div>
+          <div class="q-options-preview">
+            ${q.options.map((opt, oi) => `
+              <div class="q-opt ${oi === q.correct ? 'correct-opt' : ''}">
+                ${labels[oi]}. ${opt}
+                ${oi === q.correct ? ' ✓' : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderStats() {
+      const questions = Store.get('examelite_questions', []);
+      
+      // Subject counts
+      const counts = {};
+      questions.forEach(q => counts[q.subject] = (counts[q.subject]||0) + 1);
+      
+      document.getElementById('subjectStats').innerHTML = Object.entries(counts).map(([subj, cnt]) => `
+        <div style="background:var(--bg-dark);border:1px solid var(--border);border-radius:8px;padding:10px 16px;display:flex;align-items:center;gap:8px;">
+          <span style="width:10px;height:10px;border-radius:50%;background:${SUBJECT_COLORS[subj]||'#7c3aed'};display:inline-block;"></span>
+          <span style="font-size:0.85rem;">${subj}</span>
+          <span style="font-weight:700;color:${SUBJECT_COLORS[subj]||'#7c3aed'}">${cnt}</span>
+        </div>
+      `).join('') || '<span style="color:var(--text-muted);font-size:0.9rem;">No questions yet</span>';
+
+      document.getElementById('adminStats').innerHTML = `
+        <div style="background:rgba(0,212,255,0.1);border:1px solid var(--border);border-radius:8px;padding:8px 16px;text-align:center;">
+          <div style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;color:var(--primary)">${questions.length}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted)">Total Questions</div>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>

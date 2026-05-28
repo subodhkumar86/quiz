@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz Result – ExamElite</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-particles" id="particles"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas" style="position:fixed;inset:0;z-index:0;pointer-events:none;"></canvas>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="logo-icon"><i class="fas fa-atom"></i></span>
+      <span class="logo-text">Exam<span class="accent">Elite</span></span>
+    </div>
+    <div class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="student.html">Take Quiz</a>
+      <a href="admin.html">Admin Panel</a>
+    </div>
+  </nav>
+
+  <div class="result-wrapper" id="resultWrapper">
+    <!-- Loading -->
+    <div id="loadingState" style="text-align:center;padding:100px 20px;">
+      <div style="font-size:3rem;animation:spin 1s linear infinite;display:inline-block;color:var(--primary)">
+        <i class="fas fa-circle-notch"></i>
+      </div>
+      <p style="margin-top:16px;color:var(--text-muted);">Loading your result...</p>
+    </div>
+
+    <!-- Result Content (hidden until loaded) -->
+    <div id="resultContent" style="display:none;">
+
+      <!-- Hero Result Card -->
+      <div class="result-hero">
+        <span class="result-emoji" id="resultEmoji">🎉</span>
+        <div class="result-name" id="resultName">Student</div>
+        <div style="color:var(--text-muted);font-size:0.9rem;" id="resultDate"></div>
+
+        <div class="result-score-display" id="resultScore">0/0</div>
+        <div class="result-percentage" id="resultPct">0% Score</div>
+
+        <div class="rank-badge" id="rankBadge">Excellent!</div>
+
+        <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="window.location.href='student.html'">
+            <i class="fas fa-redo"></i> Take Again
+          </button>
+          <button class="btn btn-outline" onclick="window.print()">
+            <i class="fas fa-print"></i> Print Result
+          </button>
+          <button class="btn btn-outline" onclick="window.location.href='../index.html'">
+            <i class="fas fa-home"></i> Home
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="result-stats-grid">
+        <div class="result-stat-card">
+          <div class="rs-icon">✅</div>
+          <div class="rs-val color-success" id="statCorrect">0</div>
+          <div class="rs-label">Correct</div>
+        </div>
+        <div class="result-stat-card">
+          <div class="rs-icon">❌</div>
+          <div class="rs-val color-error" id="statWrong">0</div>
+          <div class="rs-label">Wrong</div>
+        </div>
+        <div class="result-stat-card">
+          <div class="rs-icon">⏭️</div>
+          <div class="rs-val color-warning" id="statSkipped">0</div>
+          <div class="rs-label">Skipped</div>
+        </div>
+        <div class="result-stat-card">
+          <div class="rs-icon">📊</div>
+          <div class="rs-val color-primary" id="statAccuracy">0%</div>
+          <div class="rs-label">Accuracy</div>
+        </div>
+      </div>
+
+      <!-- Score Breakdown Visual -->
+      <div class="card" style="margin-bottom:30px;">
+        <h2 class="card-title"><i class="fas fa-chart-bar"></i> Score Breakdown</h2>
+        <div id="subjectBreakdown"></div>
+      </div>
+
+      <!-- Answer Review -->
+      <div class="review-section">
+        <div class="review-title"><i class="fas fa-clipboard-list"></i> Detailed Answer Review</div>
+        <div id="reviewContainer"></div>
+      </div>
+
+      <!-- Bottom Actions -->
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
+        <button class="btn btn-primary" onclick="window.location.href='student.html'" style="min-width:200px;">
+          <i class="fas fa-redo"></i> Take Another Quiz
+        </button>
+        <button class="btn btn-outline" onclick="window.location.href='../index.html'">
+          <i class="fas fa-home"></i> Back to Home
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="../js/main.js"></script>
+  <script>
+    // ---- Confetti ----
+    function launchConfetti(canvas) {
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#00d4ff','#7c3aed','#ff6b35','#00e676','#ffa726','#f06292'];
+      const pieces = Array.from({length:120}, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: Math.random() * 10 + 5,
+        h: Math.random() * 6 + 3,
+        color: colors[Math.floor(Math.random()*colors.length)],
+        speed: Math.random() * 3 + 1,
+        angle: Math.random() * 360,
+        spin: Math.random() * 6 - 3
+      }));
+
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        pieces.forEach(p => {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle * Math.PI/180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+          ctx.restore();
+          p.y += p.speed;
+          p.angle += p.spin;
+          if (p.y > canvas.height) p.y = -20;
+        });
+        frame++;
+        if (frame < 200) requestAnimationFrame(draw);
+        else ctx.clearRect(0,0,canvas.width,canvas.height);
+      }
+      draw();
+    }
+
+    // ---- Load & Render Result ----
+    window.addEventListener('load', () => {
+      const result = Store.get('examelite_lastResult', null);
+
+      if (!result) {
+        document.getElementById('loadingState').innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-exclamation-circle"></i>
+            <h3>No Result Found</h3>
+            <p>Please take a quiz first</p>
+            <a href="student.html" class="btn btn-primary" style="margin-top:20px;">
+              <i class="fas fa-play"></i> Take Quiz
+            </a>
+          </div>`;
+        return;
+      }
+
+      document.getElementById('loadingState').style.display = 'none';
+      document.getElementById('resultContent').style.display = 'block';
+
+      const { name, score, totalMarks, pct, correct, wrong, skipped, total, reviewData, date } = result;
+
+      // Rank
+      let emoji, rankText, rankClass;
+      if (pct >= 90) { emoji='🏆'; rankText='Outstanding! 🌟'; rankClass='rank-excellent'; }
+      else if (pct >= 75) { emoji='🎉'; rankText='Excellent Result!'; rankClass='rank-excellent'; }
+      else if (pct >= 60) { emoji='👍'; rankText='Good Performance!'; rankClass='rank-good'; }
+      else if (pct >= 40) { emoji='📚'; rankText='Average – Keep Practicing'; rankClass='rank-average'; }
+      else { emoji='💪'; rankText='Needs Improvement'; rankClass='rank-poor'; }
+
+      document.getElementById('resultEmoji').textContent = emoji;
+      document.getElementById('resultName').textContent = `${name}'s Result`;
+      document.getElementById('resultDate').textContent = date;
+      document.getElementById('resultScore').textContent = `${score}/${totalMarks}`;
+      document.getElementById('resultPct').textContent = `${pct}% Score`;
+      const rankEl = document.getElementById('rankBadge');
+      rankEl.textContent = rankText;
+      rankEl.className = `rank-badge ${rankClass}`;
+
+      document.getElementById('statCorrect').textContent = correct;
+      document.getElementById('statWrong').textContent = wrong;
+      document.getElementById('statSkipped').textContent = skipped;
+      const accuracy = total > 0 ? Math.round((correct / (correct + wrong || 1)) * 100) : 0;
+      document.getElementById('statAccuracy').textContent = accuracy + '%';
+
+      // Confetti for good scores
+      if (pct >= 60) launchConfetti(document.getElementById('confettiCanvas'));
+
+      // Subject breakdown
+      const subjectData = {};
+      reviewData.forEach(q => {
+        if (!subjectData[q.subject]) subjectData[q.subject] = { correct:0, wrong:0, skipped:0, total:0 };
+        subjectData[q.subject].total++;
+        subjectData[q.subject][q.status]++;
+      });
+
+      const subjectEl = document.getElementById('subjectBreakdown');
+      subjectEl.innerHTML = Object.entries(subjectData).map(([subj, data]) => {
+        const subPct = Math.round((data.correct / data.total) * 100);
+        return `
+          <div style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span style="font-weight:600;">${subj}</span>
+              <span style="color:var(--text-muted);font-size:0.85rem;">
+                ${data.correct}/${data.total} correct (${subPct}%)
+              </span>
+            </div>
+            <div class="progress-bar-wrap" style="height:10px;">
+              <div class="progress-bar-fill" style="width:${subPct}%;background:${subPct>=60?'linear-gradient(90deg,var(--success),#00b050)':'linear-gradient(90deg,var(--error),#cc0000)'}"></div>
+            </div>
+          </div>
+        `;
+      }).join('') || '<p style="color:var(--text-muted)">No breakdown available</p>';
+
+      // Answer Review
+      const OPT_LABELS = ['A','B','C','D'];
+      const reviewEl = document.getElementById('reviewContainer');
+      reviewEl.innerHTML = reviewData.map((q, i) => {
+        const statusClass = q.status === 'correct' ? 'correct-ans' : q.status === 'wrong' ? 'wrong-ans' : 'skipped-ans';
+        const statusIcon = q.status === 'correct' ? 'fa-check' : q.status === 'wrong' ? 'fa-times' : 'fa-minus';
+        const statusCls = q.status === 'correct' ? 'status-correct' : q.status === 'wrong' ? 'status-wrong' : 'status-skipped';
+
+        const userAnsText = q.userAns !== undefined ? `${OPT_LABELS[q.userAns]}. ${q.options[q.userAns]}` : 'Not Attempted';
+        const correctAnsText = `${OPT_LABELS[q.correct]}. ${q.options[q.correct]}`;
+
+        return `
+          <div class="review-item ${statusClass} fade-in">
+            <div class="review-q-header">
+              <div class="review-status ${statusCls}">
+                <i class="fas ${statusIcon}"></i>
+              </div>
+              <div>
+                <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:4px;">
+                  Q${i+1} · ${q.subject} · ${q.marks||4} marks
+                </div>
+                <div class="review-q-text">${q.text}</div>
+              </div>
+            </div>
+            <div class="review-answers">
+              ${q.status !== 'skipped' ? `
+                <div class="review-ans ${q.status === 'correct' ? 'user-correct' : 'user-ans'}">
+                  <i class="fas ${q.status==='correct'?'fa-check':'fa-times'}" style="margin-right:6px;"></i>
+                  Your Answer: ${userAnsText}
+                </div>
+              ` : `
+                <div class="review-ans" style="color:var(--warning);border-color:rgba(255,167,38,0.3);background:rgba(255,167,38,0.05);">
+                  <i class="fas fa-minus" style="margin-right:6px;"></i> Skipped
+                </div>
+              `}
+              <div class="review-ans correct-answer">
+                <i class="fas fa-check" style="margin-right:6px;"></i>
+                Correct: ${correctAnsText}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    });
+  </script>
+</body>
+</html>
